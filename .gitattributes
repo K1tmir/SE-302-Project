@@ -1,0 +1,2 @@
+# Sample data must stay byte-exact (CRLF, trailing spaces)
+sample-data/*.csv -text
