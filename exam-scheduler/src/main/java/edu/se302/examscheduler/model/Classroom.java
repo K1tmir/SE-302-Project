@@ -9,7 +9,9 @@ public final class Classroom {
     private final int capacity;
 
     public Classroom(String name, int capacity) {
-        // TODO: throw IllegalArgumentException if capacity is not positive
+        if (capacity < 1) {
+            throw new IllegalArgumentException("Capacity must be positive: " + capacity);
+        }
         this.name = Objects.requireNonNull(name);
         this.capacity = capacity;
     }

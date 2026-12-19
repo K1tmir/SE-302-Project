@@ -1,5 +1,6 @@
 package edu.se302.examscheduler.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -31,19 +32,29 @@ public final class Exam {
     }
 
     public List<Classroom> getClassrooms() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        List<Classroom> rooms = new ArrayList<>(allocations.size());
+        for (RoomAllocation allocation : allocations) {
+            rooms.add(allocation.getClassroom());
+        }
+        return List.copyOf(rooms);
     }
 
     /** @return the classroom of the student, or null if the student is not in the course */
     public Classroom getClassroomOf(Student student) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        for (RoomAllocation allocation : allocations) {
+            if (allocation.getStudents().contains(student)) {
+                return allocation.getClassroom();
+            }
+        }
+        return null;
     }
 
     /** @return the total number of seats of the exam's classrooms */
     public int getSeatCount() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        int seats = 0;
+        for (RoomAllocation allocation : allocations) {
+            seats += allocation.getClassroom().getCapacity();
+        }
+        return seats;
     }
 }
