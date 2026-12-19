@@ -3,18 +3,13 @@ package edu.se302.examscheduler.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The exam period: D days with S time slots per day, T = D * S slots in total (design 3.1).
- */
+// the exam period: number of days and time slots per day
 public final class ExamPeriod {
 
     private final int days;
     private final int slotsPerDay;
     private final List<TimeSlot> timeSlots;
 
-    /**
-     * @throws IllegalArgumentException if days &lt; 1 or slotsPerDay &lt; 1
-     */
     public ExamPeriod(int days, int slotsPerDay) {
         if (days < 1) {
             throw new IllegalArgumentException("The number of days must be at least 1: " + days);
@@ -25,6 +20,7 @@ public final class ExamPeriod {
         }
         this.days = days;
         this.slotsPerDay = slotsPerDay;
+        // create all time slots in order
         List<TimeSlot> slots = new ArrayList<>(days * slotsPerDay);
         for (int index = 0; index < days * slotsPerDay; index++) {
             slots.add(new TimeSlot(index / slotsPerDay, index % slotsPerDay, index));
@@ -44,7 +40,6 @@ public final class ExamPeriod {
         return days * slotsPerDay;
     }
 
-    /** day = index / S, slot = index mod S. */
     public TimeSlot getTimeSlot(int index) {
         if (index < 0 || index >= timeSlots.size()) {
             throw new IndexOutOfBoundsException("No time slot with index " + index);
@@ -52,12 +47,11 @@ public final class ExamPeriod {
         return timeSlots.get(index);
     }
 
-    /** @return all time slots in time order */
     public List<TimeSlot> getTimeSlots() {
         return timeSlots;
     }
 
-    /** @return true exactly when a and b are on the same day and their slots differ by 1 */
+    // slots on the same day with a difference of 1 are consecutive
     public boolean areConsecutive(TimeSlot a, TimeSlot b) {
         return a.getDay() == b.getDay() && Math.abs(a.getSlot() - b.getSlot()) == 1;
     }

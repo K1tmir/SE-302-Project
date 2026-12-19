@@ -7,12 +7,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-/** A course with its code and its students in the order of the attendance file (design 3.1). */
+// a course and the students who take it
 public final class Course {
 
     private final String code;
     private final List<Student> students = new ArrayList<>();
-    /** The same students as {@link #students}, for fast look-ups in addStudent and conflicts. */
+    // same students in a set, so searching is faster
     private final Set<Student> studentSet = new HashSet<>();
 
     public Course(String code) {
@@ -23,11 +23,7 @@ public final class Course {
         return code;
     }
 
-    /**
-     * Adds a student to the end of the list.
-     *
-     * @return false and does nothing if the student is already in the list
-     */
+    // returns false if the student is already in the course
     public boolean addStudent(Student student) {
         Objects.requireNonNull(student);
         if (!studentSet.add(student)) {
@@ -37,7 +33,6 @@ public final class Course {
         return true;
     }
 
-    /** @return an unmodifiable view of the students */
     public List<Student> getStudents() {
         return Collections.unmodifiableList(students);
     }
@@ -50,12 +45,11 @@ public final class Course {
         return !students.isEmpty();
     }
 
-    /** @return true if the two courses share at least one student */
+    // check if the two courses have a common student
     public boolean isInConflictWith(Course other) {
         if (other == null || other == this) {
             return false;
         }
-        // Go over the smaller course and look the students up in the larger one.
         Course small = getSize() <= other.getSize() ? this : other;
         Course large = small == this ? other : this;
         for (Student s : small.students) {

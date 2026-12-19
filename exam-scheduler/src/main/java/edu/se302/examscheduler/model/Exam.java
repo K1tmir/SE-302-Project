@@ -3,10 +3,7 @@ package edu.se302.examscheduler.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The exam of one course: its time slot and one or more room allocations. Students are given to
- * the rooms in ID order, filling each room up to its capacity (design 3.1).
- */
+// the exam of a course: its time slot and classrooms
 public final class Exam {
 
     private final Course course;
@@ -39,7 +36,7 @@ public final class Exam {
         return List.copyOf(rooms);
     }
 
-    /** @return the classroom of the student, or null if the student is not in the course */
+    // returns null if the student is not in this exam
     public Classroom getClassroomOf(Student student) {
         for (RoomAllocation allocation : allocations) {
             if (allocation.getStudents().contains(student)) {
@@ -49,7 +46,6 @@ public final class Exam {
         return null;
     }
 
-    /** @return the total number of seats of the exam's classrooms */
     public int getSeatCount() {
         int seats = 0;
         for (RoomAllocation allocation : allocations) {

@@ -2,7 +2,7 @@ package edu.se302.examscheduler.model;
 
 import java.util.Objects;
 
-/** A classroom with a name and a positive capacity (design 3.1). */
+// a classroom and how many students it can hold
 public final class Classroom {
 
     private final String name;

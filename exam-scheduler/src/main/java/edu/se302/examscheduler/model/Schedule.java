@@ -6,13 +6,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * The result of the scheduler: one Exam for every schedulable course. The query methods are used
- * by the four views (design 3.1).
- */
+// the generated exam schedule
 public final class Schedule {
 
-    /** Time order; exams in the same slot are ordered by course code. */
+    // sort exams by time, then by course code
     private static final Comparator<Exam> BY_TIME_THEN_CODE =
             Comparator.<Exam>comparingInt(e -> e.getTimeSlot().getIndex())
                     .thenComparing(e -> e.getCourse().getCode());
@@ -29,17 +26,13 @@ public final class Schedule {
         return period;
     }
 
-    /**
-     * Adds the exam and updates examsOfStudent.
-     *
-     * @throws IllegalArgumentException if the course already has an exam
-     */
     public void addExam(Exam exam) {
         Course course = exam.getCourse();
         if (exams.containsKey(course)) {
             throw new IllegalArgumentException("Course " + course + " already has an exam.");
         }
         exams.put(course, exam);
+        // also add the exam to the list of each student
         for (Student student : course.getStudents()) {
             List<Exam> list = examsOfStudent.computeIfAbsent(student, s -> new ArrayList<>());
             list.add(exam);
@@ -55,12 +48,10 @@ public final class Schedule {
         return List.copyOf(exams.values());
     }
 
-    /** @return the exams of the student's courses, sorted by time slot index */
     public List<Exam> getExamsOf(Student student) {
         return List.copyOf(examsOfStudent.getOrDefault(student, List.of()));
     }
 
-    /** @return the exams that use the classroom, sorted by time slot index */
     public List<Exam> getExamsIn(Classroom classroom) {
         List<Exam> result = new ArrayList<>();
         for (Exam exam : exams.values()) {
@@ -72,7 +63,6 @@ public final class Schedule {
         return List.copyOf(result);
     }
 
-    /** @return the exams on a day (0-based), sorted by slot and then course code */
     public List<Exam> getExamsOn(int day) {
         List<Exam> result = new ArrayList<>();
         for (Exam exam : exams.values()) {
@@ -84,7 +74,6 @@ public final class Schedule {
         return List.copyOf(result);
     }
 
-    /** @return the exams in one time slot, sorted by course code */
     public List<Exam> getExamsAt(TimeSlot timeSlot) {
         List<Exam> result = new ArrayList<>();
         for (Exam exam : exams.values()) {
