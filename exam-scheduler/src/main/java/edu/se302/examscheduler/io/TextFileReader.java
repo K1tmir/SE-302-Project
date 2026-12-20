@@ -1,22 +1,20 @@
 package edu.se302.examscheduler.io;
 
 import java.io.IOException;
-import java.nio.file.Path;
-import java.util.List;
-
-/**
- * Reads a text file for the parsers (design 3.2): UTF-8 with a Windows-1252 fallback, removes a
- * UTF-8 byte order mark, splits at \r\n or \n, trims spaces and tabs at both ends of every
- * line, and numbers the lines from 1.
- */
+import java.nio.file.*;
+import java.nio.charset.*;
+import java.util.*;
 public final class TextFileReader {
-
-    private TextFileReader() {
-    }
-
-    /** @throws IOException if the file cannot be opened */
+    private TextFileReader() {}
     public static List<Line> readLines(Path file) throws IOException {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        byte[] bytes = Files.readAllBytes(file);
+        String text;
+        try { text = StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString(); }
+        catch (CharacterCodingException e) { text = new String(bytes, Charset.forName("windows-1252")); }
+        if (text.startsWith("\uFEFF")) text = text.substring(1);
+        List<Line> lines = new ArrayList<>();
+        String[] parts = text.split("\r?\n", -1);
+        for (int i=0;i<parts.length;i++) lines.add(new Line(i+1, parts[i].replaceAll("^[ \t]+|[ \t]+$", "")));
+        return lines;
     }
 }
