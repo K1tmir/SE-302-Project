@@ -1,16 +1,16 @@
 package edu.se302.examscheduler.scheduler;
 
+import edu.se302.examscheduler.model.Classroom;
 import edu.se302.examscheduler.model.Course;
 import edu.se302.examscheduler.model.DataSet;
 import edu.se302.examscheduler.model.ExamPeriod;
+import edu.se302.examscheduler.model.Student;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-/**
- * The partial schedule during the search, in arrays indexed by student, room and slot numbers.
- * place and remove update the arrays so a decision can be undone exactly (design 3.3, 4.3.2).
- */
+// the partial schedule during the search, kept in arrays so checks are fast
 public final class SearchState {
 
     private final boolean[][] busy;        // [student][slot]
@@ -18,35 +18,85 @@ public final class SearchState {
     private final boolean[][] roomBusy;    // [room][slot]
     private final Map<Course, Placement> placed = new HashMap<>();
 
+    private final int slotsPerDay;
+    private final Map<Student, Integer> studentIndex = new HashMap<>();
+    // student numbers of each course, so we do not look them up every time
+    private final Map<Course, int[]> studentsOfCourse = new HashMap<>();
+
     public SearchState(DataSet data, ExamPeriod period) {
-        // TODO: number the students and rooms, size the arrays
-        this.busy = new boolean[0][0];
-        this.examsPerDay = new int[0][0];
-        this.roomBusy = new boolean[0][0];
+        this.slotsPerDay = period.getSlotsPerDay();
+
+        // give every student a number
+        List<Student> students = data.getStudents();
+        for (int i = 0; i < students.size(); i++) {
+            studentIndex.put(students.get(i), i);
+        }
+        // rooms are numbered in the order of data.getClassrooms()
+        List<Classroom> rooms = data.getClassrooms();
+
+        this.busy = new boolean[students.size()][period.getSlotCount()];
+        this.examsPerDay = new int[students.size()][period.getDays()];
+        this.roomBusy = new boolean[rooms.size()][period.getSlotCount()];
     }
 
-    /**
-     * @return true if every student of the course is free in slot t, has no exam in a slot next
-     *         to t on the same day and has fewer than two exams on that day
-     */
     public boolean canPlaceStudents(Course course, int t) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        int day = t / slotsPerDay;
+        int slot = t % slotsPerDay;
+        for (int i : studentNumbers(course)) {
+            // already has an exam in this slot
+            if (busy[i][t]) {
+                return false;
+            }
+            // has an exam in the slot before or after on the same day
+            if (slot > 0 && busy[i][t - 1]) {
+                return false;
+            }
+            if (slot < slotsPerDay - 1 && busy[i][t + 1]) {
+                return false;
+            }
+            // already has 2 exams that day
+            if (examsPerDay[i][day] >= 2) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public boolean isRoomFree(int room, int t) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        return !roomBusy[room][t];
     }
 
     public void place(Course course, Placement placement) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        if (placed.containsKey(course)) {
+            throw new IllegalStateException("Course " + course + " is already placed.");
+        }
+        int t = placement.slot();
+        int day = t / slotsPerDay;
+        for (int i : studentNumbers(course)) {
+            busy[i][t] = true;
+            examsPerDay[i][day]++;
+        }
+        for (int room : placement.rooms()) {
+            roomBusy[room][t] = true;
+        }
+        placed.put(course, placement);
     }
 
+    // undo place() exactly
     public void remove(Course course) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        Placement placement = placed.remove(course);
+        if (placement == null) {
+            return;
+        }
+        int t = placement.slot();
+        int day = t / slotsPerDay;
+        for (int i : studentNumbers(course)) {
+            busy[i][t] = false;
+            examsPerDay[i][day]--;
+        }
+        for (int room : placement.rooms()) {
+            roomBusy[room][t] = false;
+        }
     }
 
     public boolean isPlaced(Course course) {
@@ -55,5 +105,18 @@ public final class SearchState {
 
     public Placement getPlacement(Course course) {
         return placed.get(course);
+    }
+
+    private int[] studentNumbers(Course course) {
+        int[] numbers = studentsOfCourse.get(course);
+        if (numbers == null) {
+            List<Student> students = course.getStudents();
+            numbers = new int[students.size()];
+            for (int k = 0; k < students.size(); k++) {
+                numbers[k] = studentIndex.get(students.get(k));
+            }
+            studentsOfCourse.put(course, numbers);
+        }
+        return numbers;
     }
 }

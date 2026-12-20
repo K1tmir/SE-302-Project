@@ -1,5 +1,14 @@
 package edu.se302.examscheduler.scheduler;
 
-/** Where a course is placed during the search: a slot index and room indexes (design 3.3). */
+// where a course is placed during the search: a slot number and room numbers
 public record Placement(int slot, int[] rooms) {
+
+    public Placement {
+        rooms = rooms.clone();
+    }
+
+    @Override
+    public int[] rooms() {
+        return rooms.clone();
+    }
 }
