@@ -82,7 +82,8 @@ public final class PeriodPanel extends JPanel {
             try {
                 spinner.commitEdit();
             } catch (ParseException e) {
-                // not a number in range: the last valid value is used
+                // not a number in range: show and use the last valid value
+                ((JSpinner.DefaultEditor) spinner.getEditor()).getTextField().setValue(spinner.getValue());
             }
         }
         return new ExamPeriod((int) daysSpinner.getValue(), (int) slotsSpinner.getValue());

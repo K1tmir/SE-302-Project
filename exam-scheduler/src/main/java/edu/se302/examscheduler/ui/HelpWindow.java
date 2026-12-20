@@ -36,8 +36,10 @@ public final class HelpWindow extends JFrame {
             }
         });
         backButton.setToolTipText("Show the previous page");
+        backButton.setEnabled(false);
         backButton.addActionListener(e -> go(position - 1));
         forwardButton.setToolTipText("Show the next page");
+        forwardButton.setEnabled(false);
         forwardButton.addActionListener(e -> go(position + 1));
         JButton contents = new JButton("Contents");
         contents.setToolTipText("Show the list of help pages");
