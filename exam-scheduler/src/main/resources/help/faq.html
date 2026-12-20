@@ -2,6 +2,32 @@
 <head><title>Frequently Asked Questions</title></head>
 <body>
 <h1>Frequently Asked Questions</h1>
-<!-- TODO: write this page -->
+
+<h3>Why is Generate disabled?</h3>
+<p>Import the four files first with File &gt; Import Files... Generate is also disabled while a
+schedule is being generated.</p>
+
+<h3>I edited a file. How do I use the new data?</h3>
+<p>Save the file and choose File &gt; Reload Files (Ctrl+R), then press Generate again.</p>
+
+<h3>The import failed. Is my old data lost?</h3>
+<p>No. If any file has an error, nothing is imported and the previous data and schedule stay in use.
+The Import Report shows the file, line and problem of every message.</p>
+
+<h3>What is the difference between "no schedule exists" and "no schedule was found"?</h3>
+<p>"There is no exam schedule for this period" is a proof: the rules cannot be met with this many
+days and slots. "No schedule was found within 60 seconds" only means that the search ran out of
+time; a schedule may still exist. See <a href="generating.html">Generating the Schedule</a>.</p>
+
+<h3>Why did my schedule disappear?</h3>
+<p>A new import, Reload Files, or a new number of days or slots clears the schedule, because it was
+made for the old data or period. Press Generate to create a new one.</p>
+
+<h3>Why does a student have no exams?</h3>
+<p>The student is not in any attendance list. This is allowed and is not an error.</p>
+
+<h3>Can I save or print the schedule?</h3>
+<p>Not directly. Select rows in a view, press Ctrl+C and paste them into a spreadsheet or a
+document. The schedule can always be generated again from the same files.</p>
 </body>
 </html>
