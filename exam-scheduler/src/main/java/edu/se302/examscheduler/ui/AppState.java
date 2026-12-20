@@ -41,8 +41,9 @@ public final class AppState {
         ExamPeriod old = this.period;
         this.period = period;
         clearSchedule();
-        support.firePropertyChange("period", old, period);
+        // phase first, so that the status bar ends with the "period has changed" message
         support.firePropertyChange("phase", oldPhase, getPhase());
+        support.firePropertyChange("period", old, period);
     }
 
     public void setSchedule(Schedule schedule) {

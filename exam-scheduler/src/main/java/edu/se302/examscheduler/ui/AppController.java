@@ -40,6 +40,7 @@ public final class AppController {
     public AppController(AppState state) {
         this.state = state;
         loadLastFiles();
+        loadLastPeriod();
     }
 
     /** Owner window for the dialogs. */
@@ -47,18 +48,26 @@ public final class AppController {
         this.mainWindow = mainWindow;
     }
 
-    /** On errors shows ImportReportDialog and keeps the previous data. */
-    public void importFiles(ImportFiles files) {
+    /** On errors shows ImportReportDialog and keeps the previous data. Returns true on success. */
+    public boolean importFiles(ImportFiles files) {
         ImportOutcome outcome = importer.importData(files);
         if (!outcome.isSuccessful()) {
             new ImportReportDialog(dialogOwner(), outcome.getReport()).setVisible(true);
-            return;
+            return false;
         }
         state.setDataSet(outcome.getDataSet());
         state.setFiles(files);
         saveFiles(files);
         if (outcome.getReport().getWarningCount() > 0) {
             new ImportReportDialog(dialogOwner(), outcome.getReport()).setVisible(true);
+        }
+        return true;
+    }
+
+    /** A new number of days or slots clears the schedule, which was made for the old period (design 4.6). */
+    public void setPeriod(ExamPeriod period) {
+        if (!state.isBusy()) {
+            state.setPeriod(period);
         }
     }
 
@@ -171,6 +180,14 @@ public final class AppController {
         if (students != null && courses != null && attendance != null && classrooms != null) {
             state.setFiles(new ImportFiles(Path.of(students), Path.of(courses),
                     Path.of(attendance), Path.of(classrooms)));
+        }
+    }
+
+    private void loadLastPeriod() {
+        int days = prefs.getInt("days", 0);
+        int slotsPerDay = prefs.getInt("slotsPerDay", 0);
+        if (days > 0 && slotsPerDay > 0) {
+            state.setPeriod(new ExamPeriod(days, slotsPerDay));
         }
     }
 
