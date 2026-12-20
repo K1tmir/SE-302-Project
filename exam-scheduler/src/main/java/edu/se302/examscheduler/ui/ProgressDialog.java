@@ -1,7 +1,5 @@
 package edu.se302.examscheduler.ui;
 
-import edu.se302.examscheduler.scheduler.SchedulerOptions;
-
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -50,8 +48,7 @@ public final class ProgressDialog extends JDialog {
         bottom.add(cancelButton, BorderLayout.EAST);
         JPanel content = new JPanel(new BorderLayout(0, 10));
         content.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        content.add(new JLabel("Searching for a schedule that follows all the rules (at most "
-                + SchedulerOptions.DEFAULT_TIME_LIMIT_SECONDS + " seconds)..."), BorderLayout.NORTH);
+        content.add(new JLabel("Searching for a schedule that follows all the rules..."), BorderLayout.NORTH);
         content.add(bar, BorderLayout.CENTER);
         content.add(bottom, BorderLayout.SOUTH);
         setContentPane(content);

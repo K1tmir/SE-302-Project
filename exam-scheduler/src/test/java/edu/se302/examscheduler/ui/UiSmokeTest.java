@@ -1,7 +1,6 @@
 package edu.se302.examscheduler.ui;
 
-import edu.se302.examscheduler.io.DataImporter;
-import edu.se302.examscheduler.io.ImportFiles;
+import edu.se302.examscheduler.AcceptanceTest;
 import edu.se302.examscheduler.io.ImportReport;
 import edu.se302.examscheduler.model.DataSet;
 import edu.se302.examscheduler.model.ExamPeriod;
@@ -16,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import javax.swing.SwingUtilities;
 import java.awt.GraphicsEnvironment;
 import java.awt.Window;
-import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,10 +32,7 @@ class UiSmokeTest {
 
     @BeforeAll
     static void scheduleSampleData() {
-        Path d = Path.of("../sample-data");
-        data = new DataImporter().importData(new ImportFiles(d.resolve("AllStudents.csv"),
-                d.resolve("AllCourses.csv"), d.resolve("AllAttendanceLists.csv"),
-                d.resolve("AllClassroomsAndTheirCapacities.csv"))).getDataSet();
+        data = AcceptanceTest.importFrom(AcceptanceTest.SAMPLE).getDataSet();
         schedule = new ExamScheduler(data, new ExamPeriod(10, 4), new SchedulerOptions()).schedule().getSchedule();
     }
 

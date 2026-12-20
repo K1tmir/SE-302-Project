@@ -34,9 +34,9 @@ public final class NoSolutionDialog extends JDialog {
         } else {
             text = "There is no exam schedule for " + count(period.getDays(), "day") + " with "
                     + count(period.getSlotsPerDay(), "time slot") + " per day that follows all the rules.";
-            if (result.getMessage() != null) {
-                text += "\n\n" + result.getMessage();
-            }
+        }
+        if (result.getMessage() != null) {
+            text += "\n\n" + result.getMessage();
         }
         JLabel message = new JLabel("<html><body style='width: 340px'>" + text.replace("&", "&amp;")
                 .replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>") + "</body></html>");

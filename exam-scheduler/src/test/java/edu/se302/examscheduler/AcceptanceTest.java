@@ -27,13 +27,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Acceptance checks V1-V4 of the design document (section 8) with the customer's sample files. */
-class AcceptanceTest {
+public class AcceptanceTest {
 
-    static final Path SAMPLE = Path.of("../sample-data");
+    /** Maven runs the tests in exam-scheduler; an IDE may run them in the repository root. */
+    public static final Path SAMPLE = Files.isDirectory(Path.of("sample-data")) ? Path.of("sample-data")
+            : Path.of("../sample-data");
     static final String[] FILES = {"AllStudents.csv", "AllCourses.csv", "AllAttendanceLists.csv",
         "AllClassroomsAndTheirCapacities.csv"};
 
-    static ImportOutcome importFrom(Path dir) {
+    public static ImportOutcome importFrom(Path dir) {
         return new DataImporter().importData(new ImportFiles(dir.resolve(FILES[0]), dir.resolve(FILES[1]),
                 dir.resolve(FILES[2]), dir.resolve(FILES[3])));
     }
