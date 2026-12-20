@@ -2,6 +2,39 @@
 <head><title>Generating the Schedule</title></head>
 <body>
 <h1>Generating the Schedule</h1>
-<!-- TODO: write this page -->
+
+<h2>The exam period</h2>
+<p>The exam period has a number of days (1 to 60) and the same number of time slots on every day
+(1 to 10). Set both on the left of the main window and press Generate Schedule or F5. Days and slots
+are counted from 1: Day 2, Slot 3 is the third slot of the second day.</p>
+
+<h2>The rules</h2>
+<p>Every course gets one exam with a time slot and one or more classrooms, and:</p>
+<ul>
+  <li>a student never has two exams in the same time slot;</li>
+  <li>a student never has exams in two consecutive slots of one day, for example Slot 2 and Slot 3
+  (the last slot of a day and the first slot of the next day are not consecutive);</li>
+  <li>a student has at most two exams on one day;</li>
+  <li>a classroom holds at most one exam at a time, and the classrooms of an exam have enough seats
+  for all its students. A large course may use several classrooms.</li>
+</ul>
+
+<h2>While the search runs</h2>
+<p>A small window shows the time used. The search stops after at most 60 seconds; Cancel stops it
+earlier. Generating clears the previous schedule, so after Cancel the views stay empty until you
+generate again.</p>
+
+<h2>When there is no schedule</h2>
+<p>A window explains what happened. There are two different cases:</p>
+<ul>
+  <li><b>There is no exam schedule for this period.</b> The program has proved that the rules
+  cannot all be met, and usually says why, for example that 20 courses share students and at least
+  10 days are needed. Add days or time slots per day.</li>
+  <li><b>No schedule was found within 60 seconds.</b> The search ran out of time; a schedule may
+  still exist. More days or more slots per day make one easier to find.</li>
+</ul>
+<p><b>Find Minimum Days</b> tries more and more days with the same number of slots per day, up to 60
+days. When a period works, it asks whether to generate the schedule for it. This can take a few
+minutes; the status bar says Generating schedule... until it is done.</p>
 </body>
 </html>

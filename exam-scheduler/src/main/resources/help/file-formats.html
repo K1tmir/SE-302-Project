@@ -2,6 +2,69 @@
 <head><title>Input File Formats</title></head>
 <body>
 <h1>Input File Formats</h1>
-<!-- TODO: write this page -->
+<p>The program reads four text files. Their names do not matter; you choose each file in the Import
+dialog. The files may be saved as UTF-8 or Windows-1252 (ANSI), with Windows or Unix line ends.
+Empty lines, and spaces at the start and end of a line, are ignored. In the students, courses and
+classrooms files, a first line that starts with ALL OF THE is a title and is skipped.</p>
+
+<h2>Students file</h2>
+<p>One student ID per line.</p>
+<pre>
+ALL OF THE STUDENTS IN THE SYSTEM
+Std_ID_001
+Std_ID_002
+</pre>
+
+<h2>Courses file</h2>
+<p>One course code per line.</p>
+<pre>
+ALL OF THE COURSES IN THE SYSTEM
+CourseCode_01
+CourseCode_02
+</pre>
+
+<h2>Attendance lists file</h2>
+<p>Two lines for each course: the course code, then the IDs of its students in square brackets,
+separated by commas, each ID in single or double quotes. This file has no title line.</p>
+<pre>
+CourseCode_01
+['Std_ID_170', 'Std_ID_077', 'Std_ID_097']
+CourseCode_02
+['Std_ID_001', 'Std_ID_002']
+</pre>
+
+<h2>Classrooms file</h2>
+<p>The classroom name and its number of seats (1 to 10000), separated by a semicolon.</p>
+<pre>
+ALL OF THE CLASSROOMS; AND THEIR CAPACITIES IN THE SYSTEM
+Classroom_01;40
+Classroom_02;40
+</pre>
+
+<h2>Errors and warnings</h2>
+<p>Every problem is reported as <i>file name, line n: text</i>, for example</p>
+<pre>
+AllAttendanceLists.csv, line 2: C10: Unknown student: Std_ID_999
+</pre>
+<p>If there is an <b>error</b>, nothing is imported and the previous data stays in use. A
+<b>warning</b> is shown, but the data is imported. Copy to Clipboard in the Import Report copies all
+messages as text.</p>
+<table border="1" cellpadding="3" cellspacing="0">
+  <tr><th>Code</th><th>Problem</th><th>Result</th></tr>
+  <tr><td>C1</td><td>The file is not selected, does not exist or cannot be read.</td><td>Error</td></tr>
+  <tr><td>C2</td><td>The file has no data lines.</td><td>Error</td></tr>
+  <tr><td>C3, C5</td><td>A student ID or course code contains a space, semicolon, comma, quote or bracket.</td><td>Error</td></tr>
+  <tr><td>C4, C6</td><td>A student ID or course code appears twice.</td><td>Warning; the copy is ignored</td></tr>
+  <tr><td>C7</td><td>A course code is not followed by a list, a list has no course code before it, or a list does not end with ].</td><td>Error</td></tr>
+  <tr><td>C8</td><td>A list is for a course that is not in the courses file.</td><td>Error</td></tr>
+  <tr><td>C9</td><td>A course has two attendance lists.</td><td>Error</td></tr>
+  <tr><td>C10</td><td>A student in a list is not in the students file.</td><td>Error</td></tr>
+  <tr><td>C11</td><td>A student appears twice in one list.</td><td>Warning; the copy is ignored</td></tr>
+  <tr><td>C12</td><td>A course has no attendance list, or its list is empty.</td><td>Error</td></tr>
+  <tr><td>C13</td><td>A classroom line has no semicolon, or the name is empty.</td><td>Error</td></tr>
+  <tr><td>C14</td><td>The capacity is not a whole number from 1 to 10000.</td><td>Error</td></tr>
+  <tr><td>C15</td><td>A classroom name appears twice.</td><td>Error</td></tr>
+</table>
+<p>Students who take no course are accepted; they have no exams.</p>
 </body>
 </html>
