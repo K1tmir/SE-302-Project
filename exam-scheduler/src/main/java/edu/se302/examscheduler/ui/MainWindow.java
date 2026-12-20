@@ -64,6 +64,11 @@ public final class MainWindow extends JFrame {
         setJMenuBar(createMenuBar());
         statusBar.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
 
+        periodPanel.connect(generateAction, controller::setPeriod);
+        if (state.getPeriod() != null) {
+            periodPanel.setPeriod(state.getPeriod());
+        }
+
         add(createToolBar(), BorderLayout.NORTH);
         add(periodPanel, BorderLayout.WEST);
         add(tabs, BorderLayout.CENTER);
@@ -158,6 +163,7 @@ public final class MainWindow extends JFrame {
                 updateStatus();
             }
             case "period" -> {
+                periodPanel.setPeriod(state.getPeriod());
                 if (state.getDataSet() != null) {
                     statusBar.setText("The exam period has changed. Press Generate to create a new schedule.");
                 }
@@ -174,7 +180,10 @@ public final class MainWindow extends JFrame {
         reloadAction.setEnabled(notBusy && state.getFiles() != null && state.getDataSet() != null);
         generateAction.setEnabled(phase == Phase.DATA_LOADED || phase == Phase.SCHEDULED);
         for (Component component : periodPanel.getComponents()) {
-            component.setEnabled(notBusy);
+            // the Generate Schedule button follows generateAction
+            if (!(component instanceof JButton)) {
+                component.setEnabled(notBusy);
+            }
         }
     }
 
@@ -224,6 +233,8 @@ public final class MainWindow extends JFrame {
             controller.cancelGeneration();
         }
         dispose();
+        // the help window has no owner and would keep the application running
+        System.exit(0);
     }
 
     private static Action createAction(String name, String toolTip, ActionListener listener) {
