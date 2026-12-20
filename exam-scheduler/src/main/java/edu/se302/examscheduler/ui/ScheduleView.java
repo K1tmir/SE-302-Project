@@ -30,7 +30,7 @@ public abstract class ScheduleView extends JPanel {
     private static final String NO_SCHEDULE = "No schedule has been generated yet.";
 
     protected final JComboBox<Object> selector = new JComboBox<>();
-    protected final JTable table = new JTable();
+    protected final JTable table = sortableTable();
     protected final JLabel emptyLabel = new JLabel(NO_SCHEDULE, SwingConstants.CENTER);
     protected Schedule schedule;
     protected DataSet data;
@@ -47,11 +47,6 @@ public abstract class ScheduleView extends JPanel {
     protected ScheduleView(String selectorName, String noRowsText) {
         super(new BorderLayout());
         this.noRowsText = noRowsText;
-        table.setAutoCreateRowSorter(true);
-        table.setFillsViewportHeight(true);
-        DefaultTableCellRenderer centered = new DefaultTableCellRenderer();
-        centered.setHorizontalAlignment(SwingConstants.CENTER);
-        table.setDefaultRenderer(Integer.class, centered);
         center.add(emptyLabel, "empty");
         center.add(new JScrollPane(table), "table");
         add(center, BorderLayout.CENTER);
@@ -105,6 +100,17 @@ public abstract class ScheduleView extends JPanel {
     private void showText(String text) {
         emptyLabel.setText(text);
         cards.show(center, "empty");
+    }
+
+    /** A table that sorts by the clicked column and shows numbers centered. */
+    static JTable sortableTable() {
+        JTable table = new JTable();
+        table.setAutoCreateRowSorter(true);
+        table.setFillsViewportHeight(true);
+        DefaultTableCellRenderer centered = new DefaultTableCellRenderer();
+        centered.setHorizontalAlignment(SwingConstants.CENTER);
+        table.setDefaultRenderer(Integer.class, centered);
+        return table;
     }
 
     /** A read-only table model; a column whose first value is a number sorts as numbers. */
