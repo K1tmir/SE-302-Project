@@ -31,10 +31,10 @@ jobs:
       - name: Put WiX 3 on the PATH
         shell: pwsh
         run: |
-          $bin = Get-ChildItem 'C:\Program Files*\WiX Toolset v3*\bin' -ErrorAction SilentlyContinue | Select-Object -First 1
+          $bin = Get-Item 'C:\Program Files*\WiX Toolset v3*\bin' -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $bin) {
             choco install wixtoolset --no-progress -y
-            $bin = Get-ChildItem 'C:\Program Files*\WiX Toolset v3*\bin' | Select-Object -First 1
+            $bin = Get-Item 'C:\Program Files*\WiX Toolset v3*\bin' | Select-Object -First 1
           }
           $bin.FullName >> $env:GITHUB_PATH
 

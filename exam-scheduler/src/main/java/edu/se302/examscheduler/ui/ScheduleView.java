@@ -39,6 +39,7 @@ public abstract class ScheduleView extends JPanel {
     private final CardLayout cards = new CardLayout();
     private final JPanel center = new JPanel(cards);
     private final String noRowsText;
+    private Object lastItem;
 
     /**
      * @param selectorName label of the selector, or null for a view without one
@@ -64,13 +65,18 @@ public abstract class ScheduleView extends JPanel {
 
     /** Called when AppState gets a new schedule (null = no schedule). */
     public void refresh(Schedule schedule, DataSet data) {
-        Object previous = selector.getSelectedItem();
+        if (this.schedule != null) {
+            // Generate clears the schedule first, so the item is kept until the new schedule comes
+            lastItem = selector.getSelectedItem();
+        }
         this.schedule = schedule;
         this.data = data;
         DefaultComboBoxModel<Object> items = new DefaultComboBoxModel<>(
                 schedule == null ? new Object[0] : selectorItems().toArray());
-        if (items.getIndexOf(previous) >= 0) {
-            items.setSelectedItem(previous);
+        int index = items.getIndexOf(lastItem);
+        if (index >= 0) {
+            // the equal item of the new list, because new data has new objects
+            items.setSelectedItem(items.getElementAt(index));
         }
         selector.setModel(items);
         selectorRow.setVisible(schedule != null);
