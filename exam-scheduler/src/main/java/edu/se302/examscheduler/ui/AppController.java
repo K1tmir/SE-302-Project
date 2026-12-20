@@ -18,6 +18,7 @@ import java.awt.Window;
 import java.nio.file.Path;
 import java.util.OptionalInt;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.prefs.Preferences;
 
 /**
@@ -40,6 +41,7 @@ public final class AppController {
     public AppController(AppState state) {
         this.state = state;
         loadLastFiles();
+        loadLastPeriod();
     }
 
     /** Owner window for the dialogs. */
@@ -47,18 +49,28 @@ public final class AppController {
         this.mainWindow = mainWindow;
     }
 
-    /** On errors shows ImportReportDialog and keeps the previous data. */
-    public void importFiles(ImportFiles files) {
+    /** On errors shows ImportReportDialog and keeps the previous data. Returns true on success. */
+    public boolean importFiles(ImportFiles files) {
         ImportOutcome outcome = importer.importData(files);
         if (!outcome.isSuccessful()) {
             new ImportReportDialog(dialogOwner(), outcome.getReport()).setVisible(true);
-            return;
+            return false;
         }
         state.setDataSet(outcome.getDataSet());
         state.setFiles(files);
         saveFiles(files);
         if (outcome.getReport().getWarningCount() > 0) {
             new ImportReportDialog(dialogOwner(), outcome.getReport()).setVisible(true);
+        }
+        return true;
+    }
+
+    /** A new number of days or slots clears the schedule, which was made for the old period (design 4.6). */
+    public void setPeriod(ExamPeriod period) {
+        if (!state.isBusy()) {
+            state.setPeriod(period);
+            prefs.putInt("days", period.getDays());
+            prefs.putInt("slotsPerDay", period.getSlotsPerDay());
         }
     }
 
@@ -74,10 +86,8 @@ public final class AppController {
         if (state.getDataSet() == null || state.isBusy()) {
             return;
         }
-        state.setPeriod(period);
+        setPeriod(period);
         state.setBusy(true);
-        prefs.putInt("days", period.getDays());
-        prefs.putInt("slotsPerDay", period.getSlotsPerDay());
 
         ExamScheduler scheduler = new ExamScheduler(state.getDataSet(), period, new SchedulerOptions());
         worker = new GenerateWorker(scheduler, this);
@@ -92,7 +102,10 @@ public final class AppController {
         }
     }
 
-    /** Runs PeriodAdvisor in the background (called from NoSolutionDialog). */
+    /**
+     * Runs PeriodAdvisor in the background with a ProgressDialog, because trying up to 60 periods
+     * can take minutes (called from NoSolutionDialog).
+     */
     public void findMinimumDays() {
         ExamPeriod period = state.getPeriod();
         if (state.getDataSet() == null || period == null || state.isBusy()) {
@@ -100,15 +113,20 @@ public final class AppController {
         }
         DataSet data = state.getDataSet();
         int slotsPerDay = period.getSlotsPerDay();
+        PeriodAdvisor advisor = new PeriodAdvisor();
+        AtomicBoolean cancelled = new AtomicBoolean();
         state.setBusy(true);
         new SwingWorker<OptionalInt, Void>() {
             @Override
             protected OptionalInt doInBackground() {
-                return new PeriodAdvisor().suggestDays(data, slotsPerDay, period.getDays());
+                // the current number of days has just failed, so it is not tried again
+                return advisor.suggestDays(data, slotsPerDay, period.getDays() + 1);
             }
 
             @Override
             protected void done() {
+                progressDialog.dispose();
+                progressDialog = null;
                 state.setBusy(false);
                 OptionalInt days;
                 try {
@@ -116,6 +134,9 @@ public final class AppController {
                 } catch (InterruptedException | ExecutionException e) {
                     e.printStackTrace();
                     showError("The minimum number of days could not be found.");
+                    return;
+                }
+                if (cancelled.get()) {
                     return;
                 }
                 if (days.isEmpty()) {
@@ -134,6 +155,11 @@ public final class AppController {
                 }
             }
         }.execute();
+        progressDialog = new ProgressDialog(mainWindow, () -> {
+            cancelled.set(true);
+            advisor.cancel();
+        });
+        progressDialog.setVisible(true);
     }
 
     /** Opens the help window at the page, for example "file-formats.html". */
@@ -171,6 +197,14 @@ public final class AppController {
         if (students != null && courses != null && attendance != null && classrooms != null) {
             state.setFiles(new ImportFiles(Path.of(students), Path.of(courses),
                     Path.of(attendance), Path.of(classrooms)));
+        }
+    }
+
+    private void loadLastPeriod() {
+        int days = prefs.getInt("days", 0);
+        int slotsPerDay = prefs.getInt("slotsPerDay", 0);
+        if (days > 0 && slotsPerDay > 0) {
+            state.setPeriod(new ExamPeriod(days, slotsPerDay));
         }
     }
 

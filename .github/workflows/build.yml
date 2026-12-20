@@ -1,0 +1,58 @@
+# Builds and tests the application on Windows and creates the installer ExamScheduler-1.0.exe
+# with jpackage (design section 6). The installer is attached to the run as an artifact.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: exam-scheduler
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build and test
+        run: mvn -B package
+
+      # jpackage of JDK 17 needs WiX 3 for an .exe; the runner image has it, else it is installed
+      - name: Put WiX 3 on the PATH
+        shell: pwsh
+        run: |
+          $bin = Get-Item 'C:\Program Files*\WiX Toolset v3*\bin' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $bin) {
+            choco install wixtoolset --no-progress -y
+            $bin = Get-Item 'C:\Program Files*\WiX Toolset v3*\bin' | Select-Object -First 1
+          }
+          $bin.FullName >> $env:GITHUB_PATH
+
+      # the installer contains its own Java runtime with only the modules the application uses
+      - name: Create the installer
+        run: |
+          mkdir staging
+          cp target/exam-scheduler.jar staging/
+          jpackage --type exe --name ExamScheduler --app-version 1.0 \
+            --vendor "SE 302 Team 10" --description "Exam Scheduler" \
+            --input staging --main-jar exam-scheduler.jar \
+            --main-class edu.se302.examscheduler.ui.Main \
+            --add-modules java.base,java.desktop,java.prefs \
+            --win-menu --win-menu-group "Exam Scheduler" --win-shortcut --win-dir-chooser \
+            --dest dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ExamScheduler-1.0
+          path: exam-scheduler/dist/ExamScheduler-1.0.exe
+          if-no-files-found: error
