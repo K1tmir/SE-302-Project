@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Runs the four parsers, cross-checks the files (C8-C10, C12) and builds a DataSet. If there is
- * at least one error, no DataSet is built and the previous data stays in use (design 3.2.2).
+ * Runs the four parsers, cross-checks the files  and builds a DataSet. If there is
+ * at least one error, no DataSet is built and the previous data stays in use .
  */
 public final class DataImporter {
 
