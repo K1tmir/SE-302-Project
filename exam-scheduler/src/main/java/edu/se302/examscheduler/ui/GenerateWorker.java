@@ -4,6 +4,7 @@ import edu.se302.examscheduler.scheduler.ExamScheduler;
 import edu.se302.examscheduler.scheduler.ScheduleResult;
 
 import javax.swing.SwingWorker;
+import java.util.concurrent.ExecutionException;
 
 /** Runs the scheduler on a background thread so the window stays responsive (design 4.2). */
 public final class GenerateWorker extends SwingWorker<ScheduleResult, Void> {
@@ -22,13 +23,19 @@ public final class GenerateWorker extends SwingWorker<ScheduleResult, Void> {
 
     @Override
     protected ScheduleResult doInBackground() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        return scheduler.schedule();
     }
 
     /** On the event thread: pass the result to controller.generationFinished. */
     @Override
     protected void done() {
-        // TODO
+        ScheduleResult result;
+        try {
+            result = get();
+        } catch (InterruptedException | ExecutionException e) {
+            e.printStackTrace();
+            result = null;
+        }
+        controller.generationFinished(result);
     }
 }

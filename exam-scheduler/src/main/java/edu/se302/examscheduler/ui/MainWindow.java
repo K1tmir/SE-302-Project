@@ -171,7 +171,7 @@ public final class MainWindow extends JFrame {
         Phase phase = state.getPhase();
         boolean notBusy = phase != Phase.BUSY;
         importAction.setEnabled(notBusy);
-        reloadAction.setEnabled(notBusy && state.getFiles() != null);
+        reloadAction.setEnabled(notBusy && state.getFiles() != null && state.getDataSet() != null);
         generateAction.setEnabled(phase == Phase.DATA_LOADED || phase == Phase.SCHEDULED);
         for (Component component : periodPanel.getComponents()) {
             component.setEnabled(notBusy);

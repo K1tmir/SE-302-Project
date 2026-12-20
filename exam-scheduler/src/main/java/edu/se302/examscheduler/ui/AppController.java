@@ -2,7 +2,23 @@ package edu.se302.examscheduler.ui;
 
 import edu.se302.examscheduler.io.DataImporter;
 import edu.se302.examscheduler.io.ImportFiles;
+import edu.se302.examscheduler.io.ImportOutcome;
+import edu.se302.examscheduler.model.DataSet;
 import edu.se302.examscheduler.model.ExamPeriod;
+import edu.se302.examscheduler.scheduler.ExamScheduler;
+import edu.se302.examscheduler.scheduler.PeriodAdvisor;
+import edu.se302.examscheduler.scheduler.ScheduleResult;
+import edu.se302.examscheduler.scheduler.SchedulerOptions;
+import edu.se302.examscheduler.scheduler.Status;
+
+import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
+import java.awt.KeyboardFocusManager;
+import java.awt.Window;
+import java.nio.file.Path;
+import java.util.OptionalInt;
+import java.util.concurrent.ExecutionException;
+import java.util.prefs.Preferences;
 
 /**
  * Connects user actions to the io and scheduler packages and updates AppState. The only class
@@ -11,13 +27,19 @@ import edu.se302.examscheduler.model.ExamPeriod;
  */
 public final class AppController {
 
+    private static final int MAX_DAYS = 60;
+
     private final AppState state;
     private final DataImporter importer = new DataImporter();
+    private final Preferences prefs = Preferences.userNodeForPackage(AppController.class);
     private GenerateWorker worker;
     private MainWindow mainWindow;
+    private ProgressDialog progressDialog;
+    private HelpWindow helpWindow;
 
     public AppController(AppState state) {
         this.state = state;
+        loadLastFiles();
     }
 
     /** Owner window for the dialogs. */
@@ -27,42 +49,145 @@ public final class AppController {
 
     /** On errors shows ImportReportDialog and keeps the previous data. */
     public void importFiles(ImportFiles files) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        ImportOutcome outcome = importer.importData(files);
+        if (!outcome.isSuccessful()) {
+            new ImportReportDialog(dialogOwner(), outcome.getReport()).setVisible(true);
+            return;
+        }
+        state.setDataSet(outcome.getDataSet());
+        state.setFiles(files);
+        saveFiles(files);
+        if (outcome.getReport().getWarningCount() > 0) {
+            new ImportReportDialog(dialogOwner(), outcome.getReport()).setVisible(true);
+        }
     }
 
     /** Imports the last four files again. */
     public void reloadFiles() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        if (state.getFiles() != null) {
+            importFiles(state.getFiles());
+        }
     }
 
     /** Clears the schedule, sets busy and starts a GenerateWorker with a ProgressDialog. */
     public void generate(ExamPeriod period) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        if (state.getDataSet() == null || state.isBusy()) {
+            return;
+        }
+        state.setPeriod(period);
+        state.setBusy(true);
+        prefs.putInt("days", period.getDays());
+        prefs.putInt("slotsPerDay", period.getSlotsPerDay());
+
+        ExamScheduler scheduler = new ExamScheduler(state.getDataSet(), period, new SchedulerOptions());
+        worker = new GenerateWorker(scheduler, this);
+        progressDialog = new ProgressDialog(mainWindow, this::cancelGeneration);
+        worker.execute();
+        progressDialog.setVisible(true);
     }
 
     public void cancelGeneration() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        if (worker != null) {
+            worker.cancelSearch();
+        }
     }
 
     /** Runs PeriodAdvisor in the background (called from NoSolutionDialog). */
     public void findMinimumDays() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        ExamPeriod period = state.getPeriod();
+        if (state.getDataSet() == null || period == null || state.isBusy()) {
+            return;
+        }
+        DataSet data = state.getDataSet();
+        int slotsPerDay = period.getSlotsPerDay();
+        state.setBusy(true);
+        new SwingWorker<OptionalInt, Void>() {
+            @Override
+            protected OptionalInt doInBackground() {
+                return new PeriodAdvisor().suggestDays(data, slotsPerDay, period.getDays());
+            }
+
+            @Override
+            protected void done() {
+                state.setBusy(false);
+                OptionalInt days;
+                try {
+                    days = get();
+                } catch (InterruptedException | ExecutionException e) {
+                    e.printStackTrace();
+                    showError("The minimum number of days could not be found.");
+                    return;
+                }
+                if (days.isEmpty()) {
+                    JOptionPane.showMessageDialog(mainWindow,
+                            "No schedule was found for up to " + MAX_DAYS + " days with " + slotsPerDay
+                                    + " time slots per day. You can change the period manually.",
+                            "Find Minimum Days", JOptionPane.INFORMATION_MESSAGE);
+                    return;
+                }
+                int answer = JOptionPane.showConfirmDialog(mainWindow,
+                        "A schedule can be created with " + days.getAsInt() + " days and " + slotsPerDay
+                                + " time slots per day. Generate it now?",
+                        "Find Minimum Days", JOptionPane.YES_NO_OPTION);
+                if (answer == JOptionPane.YES_OPTION) {
+                    generate(new ExamPeriod(days.getAsInt(), slotsPerDay));
+                }
+            }
+        }.execute();
     }
 
     /** Opens the help window at the page, for example "file-formats.html". */
     public void openHelp(String page) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        if (helpWindow == null) {
+            helpWindow = new HelpWindow();
+        }
+        helpWindow.showPage(page);
+        helpWindow.setVisible(true);
+        helpWindow.toFront();
     }
 
     /** Called by GenerateWorker.done() on the event thread. */
-    void generationFinished(edu.se302.examscheduler.scheduler.ScheduleResult result) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+    void generationFinished(ScheduleResult result) {
+        worker = null;
+        if (progressDialog != null) {
+            progressDialog.dispose();
+            progressDialog = null;
+        }
+        state.setBusy(false);
+        if (result == null) {
+            showError("An error occurred while generating the schedule.");
+        } else if (result.getStatus() == Status.SUCCESS) {
+            state.setSchedule(result.getSchedule());
+        } else if (result.getStatus() != Status.CANCELLED) {
+            new NoSolutionDialog(mainWindow, result, state.getPeriod(), this).setVisible(true);
+        }
+    }
+
+    private void loadLastFiles() {
+        String students = prefs.get("students", null);
+        String courses = prefs.get("courses", null);
+        String attendance = prefs.get("attendance", null);
+        String classrooms = prefs.get("classrooms", null);
+        if (students != null && courses != null && attendance != null && classrooms != null) {
+            state.setFiles(new ImportFiles(Path.of(students), Path.of(courses),
+                    Path.of(attendance), Path.of(classrooms)));
+        }
+    }
+
+    private void saveFiles(ImportFiles files) {
+        prefs.put("students", files.students().toString());
+        prefs.put("courses", files.courses().toString());
+        prefs.put("attendance", files.attendance().toString());
+        prefs.put("classrooms", files.classrooms().toString());
+    }
+
+    // the import dialog may be open, so use the active window if there is one
+    private Window dialogOwner() {
+        Window active = KeyboardFocusManager.getCurrentKeyboardFocusManager().getActiveWindow();
+        return active != null ? active : mainWindow;
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(mainWindow, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 }

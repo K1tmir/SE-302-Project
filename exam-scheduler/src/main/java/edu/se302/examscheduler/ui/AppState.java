@@ -82,6 +82,9 @@ public final class AppState {
     }
 
     private void clearSchedule() {
+        if (schedule == null) {
+            return;
+        }
         Schedule old = this.schedule;
         this.schedule = null;
         support.firePropertyChange("schedule", old, null);
