@@ -2,7 +2,7 @@ package edu.se302.examscheduler.scheduler;
 
 import edu.se302.examscheduler.model.Schedule;
 
-/** Result of ExamScheduler.schedule() (design 3.3). */
+// the result of one scheduling attempt
 public final class ScheduleResult {
 
     private final Status status;
@@ -10,10 +10,7 @@ public final class ScheduleResult {
     private final String message;
     private final long elapsedMillis;
 
-    /**
-     * @param schedule the schedule for SUCCESS, otherwise null
-     * @param message  explanation shown to the user (for example the failed feasibility check)
-     */
+    // schedule is null unless the status is SUCCESS
     public ScheduleResult(Status status, Schedule schedule, String message, long elapsedMillis) {
         this.status = status;
         this.schedule = schedule;
@@ -25,7 +22,6 @@ public final class ScheduleResult {
         return status;
     }
 
-    /** @return the schedule, only for SUCCESS */
     public Schedule getSchedule() {
         return schedule;
     }
